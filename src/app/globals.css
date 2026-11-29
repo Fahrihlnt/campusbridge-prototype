@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Exact Nod-sampled flat light palette */
+  --color-cream: #FDFAF5;
+  --color-cream-deep: #F6F0E5;
+  --color-panel: #FFFFFF;
+  --color-ink: #383030;
+  --color-ink-deep: #231D1D;
+  --color-muted: #707070;
+  --color-quiet: #9E9D9C;
+  --color-hairline: #E5DFD5;
+
+  /* Flat brand accents */
+  --color-cobalt: #3658D3;
+  --color-cobalt-bright: #3C61E5;
+  --color-sky: #70A2E1;
+  --color-vermilion: #EC5212;
+  --color-mint: #77C6B3;
+  --color-mint-deep: #40C3A4;
+  --color-butter: #FFD37D;
+  --color-blush: #FFBABA;
+  --color-peach: #FFA37C;
+  --color-coral: #FF8787;
+
+  /* Outer pastel frames */
+  --color-frame-pink: #FFDAD6;
+  --color-frame-mint: #D9F0EA;
+  --color-frame-butter: #FFF0CC;
+  --color-frame-sky: #DCE8FA;
+  --color-frame-peach: #FFE2D4;
+  --color-frame-coral: #FFE0DE;
+  --color-frame-cream: #F6F0E5;
+  --color-frame-stone: #EDE8DF;
+
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --cb-cream: #FDFAF5;
+  --cb-cream-deep: #F6F0E5;
+  --cb-white: #FFFFFF;
+  --cb-ink: #383030;
+  --cb-ink-deep: #231D1D;
+  --cb-muted: #707070;
+  --cb-quiet: #9E9D9C;
+  --cb-hairline: #E5DFD5;
+
+  --cb-cobalt: #3658D3;
+  --cb-sky: #70A2E1;
+  --cb-vermilion: #EC5212;
+  --cb-mint: #77C6B3;
+  --cb-butter: #FFD37D;
+  --cb-blush: #FFBABA;
+  --cb-peach: #FFA37C;
+  --cb-coral: #FF8787;
+  --cb-frame-pink: #FFDAD6;
+}
+
+html {
+  background-color: var(--cb-cream);
+  color: var(--cb-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--cb-cream);
+  color: var(--cb-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  color: var(--cb-ink);
+  letter-spacing: -0.025em;
+}
+
+/* Crisp AA-accessible keyboard focus ring */
+*:focus-visible:not([tabindex="-1"]) {
+  outline: 2.5px solid #3658D3;
+  outline-offset: 3px;
+}
+
+/* Flat panel surfaces (zero blur, zero shadow, zero gradient) */
+.cb-sheet {
+  background-color: var(--cb-white);
+  border-radius: 32px;
+}
+
+.cb-cream-block {
+  background-color: var(--cb-cream);
+  border-radius: 28px;
+}
+
+.cb-warm-block {
+  background-color: var(--cb-cream-deep);
+  border-radius: 28px;
+}
+
+.cb-planned-block {
+  background-color: var(--cb-cream);
+  border: 2px dashed var(--cb-ink);
+  border-radius: 28px;
+}
+
+/* Clean pill button quick fill sweep */
+.cb-pill-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+
+.cb-pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* Subtle link underline without gradient */
+.cb-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cb-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--cb-ink);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cb-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Clean light scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FDFAF5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6D0C6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9E9D9C;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
