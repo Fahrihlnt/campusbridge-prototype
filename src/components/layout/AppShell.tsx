@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StatusShape } from "@/components/ui/Shapes";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { usePageTransition } from "@/components/transitions/PageTransitionProvider";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 import { formatDemoDate } from "@/lib/clock";
 import { getSectionTheme } from "@/lib/sectionTheme";
@@ -25,8 +26,8 @@ const TOP_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const reducedMotion = useReducedMotion();
+  const { navigate } = usePageTransition();
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,9 +42,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const startTour = useCampusBridgeStore((s) => s.startTour);
   const setTutorialsEnabled = useCampusBridgeStore((s) => s.setTutorialsEnabled);
+  const signOut = useCampusBridgeStore((s) => s.signOut);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const theme = getSectionTheme(pathname);
+  // Keep initial frame color stable on React re-renders so GSAP owns smooth color tweens
+  const initialFrameColorRef = useRef<string>(theme.frameColor);
 
   // Pop notification count shape via GSAP on new reminder arrival
   useEffect(() => {
@@ -86,34 +90,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
     setTutorialsEnabled(true);
     if (pathname !== "/dashboard") {
-      router.push("/dashboard");
-      setTimeout(() => startTour("global"), 380);
+      navigate("/dashboard");
+      setTimeout(() => startTour("global"), 520);
     } else {
       startTour("global");
     }
   };
 
+  const handleSignOut = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMoreOpen(false);
+    setMobileOpen(false);
+    navigate("/", {
+      replace: true,
+      originX: rect.left + rect.width / 2,
+      beforeNavigate: () => signOut(),
+    });
+  };
+
   return (
     <div
-      className="min-h-screen w-full max-w-full overflow-x-hidden p-2.5 sm:p-4 lg:px-7 lg:py-5 transition-colors duration-500"
-      style={{ backgroundColor: theme.frameColor }}
+      data-transition-frame="true"
+      className="min-h-screen w-full max-w-full overflow-x-hidden p-2.5 sm:p-4 lg:px-7 lg:py-5"
+      style={{ backgroundColor: initialFrameColorRef.current }}
     >
       {/* Main Rounded White Sheet (No drop shadow, no dark mode, no blur) */}
       <div className="w-full max-w-[1380px] mx-auto min-h-[calc(100svh-1.25rem)] sm:min-h-[calc(100svh-2rem)] lg:min-h-[calc(100svh-2.5rem)] rounded-[28px] sm:rounded-[36px] bg-white flex flex-col overflow-x-hidden">
-        {/* Nod-style Top Bar */}
+        {/* Nod-style App Top Bar */}
         <header
           data-tour="top-nav"
           className="px-5 sm:px-8 lg:px-12 pt-5 sm:pt-6 pb-4 border-b border-[#F2ECE2]"
         >
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-              <Link href="/" aria-label="campusbridge home" className="shrink-0">
+              <TransitionLink
+                href="/dashboard"
+                aria-label="campusbridge dashboard"
+                className="shrink-0"
+              >
                 <BrandLogo
                   id="navbar-brand-logo"
                   size={26}
                   wordmarkClassName="text-[18px] sm:text-[21px]"
                 />
-              </Link>
+              </TransitionLink>
               <span
                 data-tour="demo-clock-date"
                 className="hidden xl:inline-block text-[13px] text-[#9E9D9C]"
@@ -131,10 +151,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 const active = isActive(item.href);
                 const isNotif = item.href === "/notifications";
                 return (
-                  <Link
+                  <TransitionLink
                     key={item.href}
                     href={item.href}
                     data-tour={isNotif ? "nav-notifications" : undefined}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors",
                       active
@@ -152,11 +173,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {unreadCount}
                       </span>
                     )}
-                  </Link>
+                  </TransitionLink>
                 );
               })}
 
-              {/* More Menu (Planned Mocks, Progress, Take the tour) */}
+              {/* More Menu (Planned Mocks, Progress, Tour, Home page, Sign out) */}
               <div ref={moreRef} className="relative ml-1">
                 <button
                   type="button"
@@ -183,7 +204,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                 {moreOpen && (
                   <div className="absolute right-0 mt-2 w-64 rounded-[24px] bg-[#FDFAF5] border-[1.5px] border-[#E5DFD5] p-2.5 z-40 space-y-1">
-                    <Link
+                    <TransitionLink
                       href="/ai-assistant"
                       className="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#383030] hover:bg-white transition-colors"
                     >
@@ -192,8 +213,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         AI Assistant
                       </span>
                       <span className="text-[11px] text-[#707070]">Planned</span>
-                    </Link>
-                    <Link
+                    </TransitionLink>
+                    <TransitionLink
                       href="/admin"
                       className="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#383030] hover:bg-white transition-colors"
                     >
@@ -202,20 +223,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         Admin Curation
                       </span>
                       <span className="text-[11px] text-[#707070]">Planned</span>
-                    </Link>
+                    </TransitionLink>
                     <div className="h-[1px] bg-[#E5DFD5] my-1.5" />
-                    <Link
+                    <TransitionLink
                       href="/progress"
                       className="block rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#383030] hover:bg-white transition-colors"
                     >
                       Prototype progress
-                    </Link>
+                    </TransitionLink>
                     <button
                       type="button"
                       onClick={handleTakeGlobalTour}
                       className="w-full text-left rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#3658D3] hover:bg-white transition-colors cursor-pointer"
                     >
                       Take the tour
+                    </button>
+                    <div className="h-[1px] bg-[#E5DFD5] my-1.5" />
+                    <TransitionLink
+                      href="/"
+                      className="block rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#383030] hover:bg-white transition-colors"
+                    >
+                      Home page
+                    </TransitionLink>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="w-full text-left rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#EC5212] hover:bg-white transition-colors cursor-pointer"
+                    >
+                      Sign out
                     </button>
                   </div>
                 )}
@@ -224,7 +259,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Mobile Menu Button (Nod soft-blue round toggle) */}
             <div className="flex lg:hidden items-center gap-2.5">
-              <Link
+              <TransitionLink
                 href="/notifications"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F0E5] px-3 py-1.5 text-xs font-semibold text-[#383030]"
               >
@@ -234,7 +269,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {unreadCount}
                   </span>
                 )}
-              </Link>
+              </TransitionLink>
               <button
                 type="button"
                 onClick={() => setMobileOpen((v) => !v)}
@@ -260,7 +295,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="lg:hidden mt-4 pt-4 border-t border-[#E5DFD5] space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 {TOP_NAV.map((item) => (
-                  <Link
+                  <TransitionLink
                     key={item.href}
                     href={item.href}
                     className={cn(
@@ -271,28 +306,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     )}
                   >
                     {item.label}
-                  </Link>
+                  </TransitionLink>
                 ))}
               </div>
               <div className="pt-2 flex flex-wrap gap-2">
-                <Link
+                <TransitionLink
                   href="/ai-assistant"
                   className="rounded-full border border-dashed border-[#383030] px-3.5 py-1.5 text-xs font-medium text-[#383030]"
                 >
                   AI Assistant (Planned)
-                </Link>
-                <Link
+                </TransitionLink>
+                <TransitionLink
                   href="/admin"
                   className="rounded-full border border-dashed border-[#383030] px-3.5 py-1.5 text-xs font-medium text-[#383030]"
                 >
                   Admin (Planned)
-                </Link>
-                <Link
+                </TransitionLink>
+                <TransitionLink
                   href="/progress"
                   className="rounded-full bg-[#F6F0E5] px-3.5 py-1.5 text-xs font-medium text-[#383030]"
                 >
                   Progress
-                </Link>
+                </TransitionLink>
                 <button
                   type="button"
                   onClick={handleTakeGlobalTour}
@@ -300,13 +335,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   Take the tour
                 </button>
+                <TransitionLink
+                  href="/"
+                  className="rounded-full bg-[#F6F0E5] px-3.5 py-1.5 text-xs font-medium text-[#383030]"
+                >
+                  Home page
+                </TransitionLink>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="rounded-full bg-[#FFDAD6] px-3.5 py-1.5 text-xs font-medium text-[#EC5212] cursor-pointer"
+                >
+                  Sign out
+                </button>
               </div>
             </div>
           )}
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-10">
+        <main
+          data-transition-content="true"
+          className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-10"
+        >
           {children}
         </main>
       </div>

@@ -5,7 +5,9 @@ import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 
 export function StoreHydrator() {
   useEffect(() => {
-    useCampusBridgeStore.persist.rehydrate();
+    Promise.resolve(useCampusBridgeStore.persist.rehydrate()).finally(() => {
+      useCampusBridgeStore.getState().setHasHydrated(true);
+    });
   }, []);
 
   return null;

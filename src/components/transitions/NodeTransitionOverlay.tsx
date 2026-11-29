@@ -40,9 +40,17 @@ export function NodeTransitionOverlay() {
   useEffect(() => {
     if (!nodeTransition.active || !nodeTransition.targetPath) return;
     const targetPath = nodeTransition.targetPath;
+    const shouldReplace = Boolean(nodeTransition.replace);
+    const go = () => {
+      if (shouldReplace) {
+        router.replace(targetPath);
+      } else {
+        router.push(targetPath);
+      }
+    };
 
     if (!overlayRef.current || !gridWrapRef.current || !captionRef.current) {
-      router.push(targetPath);
+      go();
       clearNodeTransition();
       return;
     }
@@ -52,7 +60,7 @@ export function NodeTransitionOverlay() {
       gridWrap: gridWrapRef.current,
       caption: captionRef.current,
       reducedMotion,
-      onNavigate: () => router.push(targetPath),
+      onNavigate: go,
       onComplete: () => clearNodeTransition(),
     });
 
@@ -62,6 +70,7 @@ export function NodeTransitionOverlay() {
   }, [
     nodeTransition.active,
     nodeTransition.targetPath,
+    nodeTransition.replace,
     reducedMotion,
     router,
     clearNodeTransition,

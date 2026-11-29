@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { X, RotateCcw, FastForward, Play } from "lucide-react";
+import { X, RotateCcw, FastForward, Play, UserCheck } from "lucide-react";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 import { formatDemoDate } from "@/lib/clock";
 import { cn } from "@/lib/utils";
@@ -18,11 +18,13 @@ export function DemoControls() {
 
   const open = useCampusBridgeStore((s) => s.demoControlsOpen);
   const setOpen = useCampusBridgeStore((s) => s.setDemoControlsOpen);
+  const hasProfile = useCampusBridgeStore((s) => s.hasProfile);
   const currentDate = useCampusBridgeStore((s) => s.currentDate);
   const student = useCampusBridgeStore((s) => s.student);
   const documents = useCampusBridgeStore((s) => s.documents);
   const tutorialsEnabled = useCampusBridgeStore((s) => s.tutorialsEnabled);
 
+  const loadDemoProfile = useCampusBridgeStore((s) => s.loadDemoProfile);
   const advanceClock = useCampusBridgeStore((s) => s.advanceClock);
   const demoFillOrgExperience = useCampusBridgeStore(
     (s) => s.demoFillOrgExperience
@@ -57,9 +59,14 @@ export function DemoControls() {
   const handleReplayGlobalTour = () => {
     setTutorialsEnabled(true);
     setOpen(false);
+    if (!hasProfile) {
+      loadDemoProfile();
+      setTimeout(() => startTour("global"), 1450);
+      return;
+    }
     if (pathname !== "/dashboard") {
       router.push("/dashboard");
-      setTimeout(() => startTour("global"), 350);
+      setTimeout(() => startTour("global"), 450);
     } else {
       startTour("global");
     }
@@ -87,6 +94,18 @@ export function DemoControls() {
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Session Quick Action: Load demo profile (skip onboarding) */}
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={loadDemoProfile}
+              className="w-full flex items-center justify-center gap-2 rounded-full bg-[#77C6B3] hover:bg-[#62B8A4] px-3.5 py-2 text-xs font-semibold text-[#383030] transition-colors cursor-pointer"
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              Load demo profile (skip onboarding)
             </button>
           </div>
 

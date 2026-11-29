@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { PillButton } from "@/components/ui/PillButton";
 import { PALETTE } from "@/components/ui/Shapes";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
+import { LandingSessionCta } from "@/components/landing/LandingSessionCta";
+import {
+  LANDING_ANCHORS,
+  useLandingNav,
+} from "@/components/landing/LandingScrollNav";
+import { cn } from "@/lib/utils";
 import {
   createHeroLettersTimeline,
   triggerLetterHoverImpulse,
@@ -51,9 +54,7 @@ const TILE_SPECS = [
 
 export function NodHeroCarousel() {
   const reducedMotion = useReducedMotion();
-  const triggerNodeTransition = useCampusBridgeStore(
-    (s) => s.triggerNodeTransition
-  );
+  const { activeSection, scrollToSection, scrollToTop } = useLandingNav();
 
   const [activeSlide, setActiveSlide] = useState<HeroSlide>(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -170,42 +171,56 @@ export function NodHeroCarousel() {
 
       {/* Rounded Cream Card Container (Zero shadow, zero border) */}
       <div className="relative w-full max-w-[1340px] min-h-[calc(100svh-1.5rem)] sm:min-h-[calc(100svh-2.5rem)] lg:min-h-[calc(100svh-3rem)] rounded-[28px] sm:rounded-[36px] bg-[#FDFAF5] overflow-hidden flex flex-col justify-between">
-        {/* Top Bar Inside Card (Matches Nod nav exactly) */}
+        {/* Accessible page heading for focus management */}
+        <h1 className="sr-only">
+          campusbridge — From opportunity discovery to application readiness
+        </h1>
+
+        {/* Top Bar Inside Card (Landing items ONLY: wordmark, 4 anchors, 1 CTA pill) */}
         <header className="relative z-20 px-6 sm:px-10 lg:px-14 pt-6 sm:pt-7 pb-3 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="campusbridge home">
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="campusbridge home"
+            className="cursor-pointer shrink-0"
+          >
             <BrandLogo size={30} />
-          </Link>
+          </button>
 
           <nav
             className="flex items-center gap-5 sm:gap-8 text-[15px] font-medium text-[#383030]"
             aria-label="Landing navigation"
           >
-            <button
-              type="button"
-              onClick={() =>
-                triggerNodeTransition(
-                  "/discover",
-                  "Opening 12 checked opportunities..."
-                )
-              }
-              className="hidden md:inline-flex cb-link cursor-pointer"
-            >
-              Discover
-            </button>
-            <a href="#how-it-works" className="hidden md:inline-flex cb-link">
-              How it works
-            </a>
-            <a href="#evidence" className="hidden md:inline-flex cb-link">
-              Evidence
-            </a>
-            <Link href="/progress" className="hidden lg:inline-flex cb-link">
-              Progress
-            </Link>
-            <Link href="/onboarding">
-              <PillButton variant="primary" size="sm" className="px-5 py-2.5 text-[14px]">
-                Start my profile
-              </PillButton>
-            </Link>
+            {LANDING_ANCHORS.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(item.id);
+                  }}
+                  aria-current={active ? "location" : undefined}
+                  className={cn(
+                    "hidden md:inline-flex relative py-1 transition-colors",
+                    active
+                      ? "text-[#383030] font-semibold"
+                      : "text-[#383030] hover:text-[#3658D3]"
+                  )}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#383030] transition-transform duration-250 origin-left",
+                      active ? "scale-x-100" : "scale-x-0"
+                    )}
+                  />
+                </a>
+              );
+            })}
+            <LandingSessionCta variant="nav" />
           </nav>
         </header>
 
@@ -682,12 +697,7 @@ export function NodHeroCarousel() {
                           transform={`translate(${x}, ${y})`}
                           onMouseEnter={() => setHoveredTile(tile.label)}
                           onMouseLeave={() => setHoveredTile(null)}
-                          onClick={() =>
-                            triggerNodeTransition(
-                              `/opportunities/${tile.id}`,
-                              `Checking ${tile.label}...`
-                            )
-                          }
+                          onClick={() => scrollToSection("discover")}
                         >
                           {tile.kind === "pill-h" && (
                             <>
@@ -1040,18 +1050,16 @@ export function NodHeroCarousel() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                triggerNodeTransition(
-                  "/dashboard",
-                  "Building your opportunity map..."
-                )
-              }
-              className="text-xs sm:text-sm font-medium text-[#3658D3] hover:text-[#383030] transition-colors cursor-pointer"
+            <a
+              href="#discover"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("discover");
+              }}
+              className="text-xs sm:text-sm font-medium text-[#3658D3] hover:text-[#383030] transition-colors"
             >
-              Skip to demo dashboard →
-            </button>
+              Preview opportunities ↓
+            </a>
 
             <div className="flex lg:hidden items-center gap-1 ml-2">
               <button

@@ -28,10 +28,13 @@ interface NodeTransitionState {
   active: boolean;
   message: string;
   targetPath: string | null;
+  replace?: boolean;
 }
 
 interface CampusBridgeState {
   currentDate: string;
+  hasProfile: boolean;
+  _hasHydrated: boolean;
   student: StudentProfile;
   documents: StudentDocument[];
   opportunities: Opportunity[];
@@ -105,8 +108,18 @@ interface CampusBridgeState {
   openHowItWorks: (screenId: string) => void;
   closeHowItWorks: () => void;
 
+  // Session actions (dummy login, no real auth)
+  setHasHydrated: (hydrated: boolean) => void;
+  completeOnboarding: () => void;
+  signOut: () => void;
+  loadDemoProfile: () => void;
+
   // UI Helpers
-  triggerNodeTransition: (targetPath: string, message?: string) => void;
+  triggerNodeTransition: (
+    targetPath: string,
+    message?: string,
+    replace?: boolean
+  ) => void;
   clearNodeTransition: () => void;
   pushToast: (toast: Omit<ToastItem, "id">) => void;
   dismissToast: (id: string) => void;
@@ -114,6 +127,7 @@ interface CampusBridgeState {
 
 const cloneSeed = () => ({
   currentDate: INITIAL_DEMO_DATE,
+  hasProfile: false,
   student: structuredClone(INITIAL_STUDENT),
   documents: structuredClone(INITIAL_DOCUMENTS),
   opportunities: structuredClone(INITIAL_OPPORTUNITIES),
@@ -133,11 +147,13 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
   persist(
     (set, get) => ({
       ...cloneSeed(),
+      _hasHydrated: false,
       toasts: [],
       nodeTransition: {
         active: false,
         message: "Building your opportunity map...",
         targetPath: null,
+        replace: false,
       },
       demoControlsOpen: false,
       activeTourId: null,
@@ -533,6 +549,9 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
       resetDemoData: () => {
         set({
           ...cloneSeed(),
+          activeTourId: null,
+          activeTourStep: 0,
+          howItWorksScreenId: null,
           toasts: [
             {
               id: `toast-reset-${Date.now()}`,
@@ -610,12 +629,47 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
 
       closeHowItWorks: () => set({ howItWorksScreenId: null }),
 
+      setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
+
+      completeOnboarding: () =>
+        set((state) => ({
+          hasProfile: true,
+          student: { ...state.student, onboardingCompleted: true },
+        })),
+
+      signOut: () =>
+        set({
+          hasProfile: false,
+          activeTourId: null,
+          activeTourStep: 0,
+          howItWorksScreenId: null,
+        }),
+
+      loadDemoProfile: () => {
+        set({
+          hasProfile: true,
+          student: {
+            ...structuredClone(INITIAL_STUDENT),
+            onboardingCompleted: true,
+          },
+          demoControlsOpen: false,
+          activeTourId: null,
+          howItWorksScreenId: null,
+        });
+        get().triggerNodeTransition(
+          "/dashboard",
+          "Building your opportunity map...",
+          false
+        );
+      },
+
       triggerNodeTransition: (
         targetPath,
-        message = "Building your opportunity map..."
+        message = "Building your opportunity map...",
+        replace = false
       ) =>
         set({
-          nodeTransition: { active: true, message, targetPath },
+          nodeTransition: { active: true, message, targetPath, replace },
         }),
 
       clearNodeTransition: () =>
@@ -624,6 +678,7 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
             active: false,
             message: "Building your opportunity map...",
             targetPath: null,
+            replace: false,
           },
         }),
 
@@ -654,8 +709,14 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
             }
       ),
       skipHydration: true,
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.setHasHydrated(true);
+        }
+      },
       partialize: (state) => ({
         currentDate: state.currentDate,
+        hasProfile: state.hasProfile,
         student: state.student,
         documents: state.documents,
         opportunities: state.opportunities,

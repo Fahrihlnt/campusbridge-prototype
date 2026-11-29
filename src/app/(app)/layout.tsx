@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import React, { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { TourEngine } from "@/components/tutorial/TourEngine";
 import { HowItWorksDrawer } from "@/components/tutorial/HowItWorksDrawer";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 import { getSectionTheme } from "@/lib/sectionTheme";
-import { playRouteColorWipe } from "@/animations/routeWipe";
 
 export default function AppRoutesLayout({
   children,
@@ -15,40 +14,36 @@ export default function AppRoutesLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const reducedMotion = useReducedMotion();
-  const curtainRef = useRef<HTMLDivElement | null>(null);
-  const prevPathRef = useRef<string | null>(null);
+  const router = useRouter();
+  const hasHydrated = useCampusBridgeStore((s) => s._hasHydrated);
+  const hasProfile = useCampusBridgeStore((s) => s.hasProfile);
+  const theme = getSectionTheme(pathname);
 
   useEffect(() => {
-    if (prevPathRef.current === null) {
-      prevPathRef.current = pathname;
-      return;
+    if (!hasHydrated) return;
+    if (!hasProfile) {
+      router.replace("/");
     }
-    if (prevPathRef.current === pathname) return;
-    prevPathRef.current = pathname;
+  }, [hasHydrated, hasProfile, router]);
 
-    const theme = getSectionTheme(pathname);
-    const tl = playRouteColorWipe(
-      curtainRef.current,
-      theme.frameColor,
-      reducedMotion
+  // Neutral pastel shell while hydrating or redirecting — never flashes app navbar/content
+  if (!hasHydrated || !hasProfile) {
+    return (
+      <div
+        className="min-h-screen w-full p-2.5 sm:p-4 lg:px-7 lg:py-5"
+        style={{ backgroundColor: theme.frameColor }}
+        aria-busy="true"
+      >
+        <div className="w-full max-w-[1380px] mx-auto min-h-[calc(100svh-1.25rem)] sm:min-h-[calc(100svh-2rem)] lg:min-h-[calc(100svh-2.5rem)] rounded-[28px] sm:rounded-[36px] bg-white" />
+      </div>
     );
-    return () => {
-      tl?.kill();
-    };
-  }, [pathname, reducedMotion]);
+  }
 
   return (
     <>
       <AppShell>{children}</AppShell>
       <TourEngine />
       <HowItWorksDrawer />
-      {/* Flat destination-section color-block route wipe */}
-      <div
-        ref={curtainRef}
-        className="fixed inset-0 z-[70] pointer-events-none opacity-0"
-        aria-hidden="true"
-      />
     </>
   );
 }

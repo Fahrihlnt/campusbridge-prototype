@@ -1,14 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight } from "lucide-react";
-import { PillButton } from "@/components/ui/PillButton";
 import { PALETTE, StatusShape } from "@/components/ui/Shapes";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,9 +42,6 @@ const FOUR_STEPS = [
 export function HowItWorksSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
-  const triggerNodeTransition = useCampusBridgeStore(
-    (s) => s.triggerNodeTransition
-  );
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -75,7 +68,7 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="pb-20 sm:pb-28 px-4 sm:px-8 lg:px-14 max-w-[1340px] mx-auto space-y-20"
+      className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 max-w-[1340px] mx-auto space-y-16"
     >
       {/* 4-Step Horizontal Node Line */}
       <div>
@@ -184,70 +177,6 @@ export function HowItWorksSection() {
           ))}
         </div>
       </div>
-
-      {/* Final Solid Cobalt CTA Band (Nod bold color block) */}
-      <div className="rounded-[36px] bg-[#3658D3] text-white p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7">
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-semibold leading-[0.95] text-white">
-            Walk through Raka&apos;s live student workspace
-          </h2>
-          <p className="text-[16px] sm:text-[17px] text-white/85 mt-4 max-w-xl leading-relaxed">
-            Try onboarding, flip an Unverified requirement on TechNova Summer
-            Internship to 100% Met, upload a missing recommendation letter, and
-            fast-forward the demo clock by 3 days.
-          </p>
-        </div>
-
-        <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
-          <Link href="/onboarding">
-            <PillButton
-              variant="secondary"
-              size="lg"
-              className="bg-[#FFD37D] hover:bg-[#FFC655] text-[#383030] font-semibold"
-            >
-              Start my profile
-              <ArrowRight className="w-4 h-4" />
-            </PillButton>
-          </Link>
-          <PillButton
-            variant="secondary"
-            size="lg"
-            className="bg-white hover:bg-[#FDFAF5] text-[#383030]"
-            onClick={() =>
-              triggerNodeTransition(
-                "/dashboard",
-                "Building your opportunity map..."
-              )
-            }
-          >
-            Open dashboard
-          </PillButton>
-        </div>
-      </div>
-
-      {/* Clean Minimal Footer */}
-      <footer className="pt-8 border-t border-[#E5DFD5] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#707070]">
-        <div>
-          <p className="font-semibold text-[#383030]">
-            campusbridge · Team Hopeless Rom (GDG Bandung Semifinal)
-          </p>
-          <p className="text-[13px] mt-1">
-            Inger Ludwig Azarya Sihombing (Leader), Alvia Setyani Putri, Fahri
-            Halianto, Gabriel Alexander T Togatorop
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-6 text-[14px] font-medium text-[#383030]">
-          <Link href="/discover" className="cb-link">
-            Discover
-          </Link>
-          <Link href="/progress" className="cb-link">
-            Prototype progress
-          </Link>
-          <Link href="/ai-assistant" className="cb-link">
-            AI mock (Planned)
-          </Link>
-        </div>
-      </footer>
     </section>
   );
 }

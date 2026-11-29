@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { PillButton } from "@/components/ui/PillButton";
 import { DocumentStatusBadge } from "@/components/ui/Badges";
 import { PALETTE, PillMeter } from "@/components/ui/Shapes";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 import { computeProfileCompleteness } from "@/lib/eligibility";
 import { DocumentId } from "@/types";
@@ -54,18 +55,33 @@ const SIMULATED_FILES: Record<DocumentId, string> = {
 };
 
 export default function OnboardingPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [customSkill, setCustomSkill] = useState("");
 
+  const hasHydrated = useCampusBridgeStore((s) => s._hasHydrated);
+  const hasProfile = useCampusBridgeStore((s) => s.hasProfile);
+  const nodeTransitionActive = useCampusBridgeStore(
+    (s) => s.nodeTransition.active
+  );
   const student = useCampusBridgeStore((s) => s.student);
   const documents = useCampusBridgeStore((s) => s.documents);
   const updateStudent = useCampusBridgeStore((s) => s.updateStudent);
+  const completeOnboarding = useCampusBridgeStore((s) => s.completeOnboarding);
   const simulateDocumentUpload = useCampusBridgeStore(
     (s) => s.simulateDocumentUpload
   );
   const triggerNodeTransition = useCampusBridgeStore(
     (s) => s.triggerNodeTransition
   );
+
+  // If the student already has a profile, redirect to /dashboard (profile editing lives in /profile)
+  useEffect(() => {
+    if (!hasHydrated) return;
+    if (hasProfile && !nodeTransitionActive) {
+      router.replace("/dashboard");
+    }
+  }, [hasHydrated, hasProfile, nodeTransitionActive, router]);
 
   const completeness = computeProfileCompleteness(student, documents);
 
@@ -97,18 +113,36 @@ export default function OnboardingPage() {
   };
 
   const handleFinish = () => {
-    updateStudent({ onboardingCompleted: true });
-    triggerNodeTransition("/dashboard", "Building your opportunity map...");
+    completeOnboarding();
+    triggerNodeTransition("/dashboard", "Building your opportunity map...", true);
   };
 
+  // Neutral shell before hydration or while redirecting to /dashboard
+  if (!hasHydrated || (hasProfile && !nodeTransitionActive)) {
+    return (
+      <div
+        className="min-h-screen bg-[#FFDAD6] p-3 sm:p-5 lg:p-8 flex items-center justify-center"
+        aria-busy="true"
+      >
+        <div className="w-full max-w-4xl rounded-[32px] sm:rounded-[36px] bg-white min-h-[calc(100svh-3rem)]" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#FFDAD6] p-3 sm:p-5 lg:p-8 flex items-center justify-center">
-      <div className="w-full max-w-4xl rounded-[32px] sm:rounded-[36px] bg-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between min-h-[calc(100svh-3rem)]">
+    <div
+      data-transition-frame="true"
+      className="min-h-screen bg-[#FFDAD6] p-3 sm:p-5 lg:p-8 flex items-center justify-center"
+    >
+      <div
+        data-transition-content="true"
+        className="w-full max-w-4xl rounded-[32px] sm:rounded-[36px] bg-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between min-h-[calc(100svh-3rem)]"
+      >
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#F2ECE2]">
-          <Link href="/">
+          <TransitionLink href="/" aria-label="campusbridge home">
             <BrandLogo size={28} />
-          </Link>
+          </TransitionLink>
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline text-xs text-[#707070]">
               Profile {completeness.percentage}% ready

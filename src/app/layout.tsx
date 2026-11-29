@@ -9,6 +9,7 @@ import { StoreHydrator } from "@/components/providers/StoreHydrator";
 import { ToastViewport } from "@/components/ui/ToastViewport";
 import { DemoControls } from "@/components/demo/DemoControls";
 import { NodeTransitionOverlay } from "@/components/transitions/NodeTransitionOverlay";
+import { PageTransitionProvider } from "@/components/transitions/PageTransitionProvider";
 
 export const metadata: Metadata = {
   title: "campusbridge — From opportunity discovery to application readiness",
@@ -26,10 +27,12 @@ export default function RootLayout({
       <body className="min-h-screen antialiased selection:bg-[#FFD37D] selection:text-[#383030]">
         <StoreHydrator />
         <SmoothScrollProvider>
-          {children}
-          <NodeTransitionOverlay />
-          <ToastViewport />
-          <DemoControls />
+          <PageTransitionProvider>
+            {children}
+            <NodeTransitionOverlay />
+            <ToastViewport />
+            <DemoControls />
+          </PageTransitionProvider>
         </SmoothScrollProvider>
       </body>
     </html>
