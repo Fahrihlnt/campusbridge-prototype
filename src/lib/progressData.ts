@@ -1,7 +1,7 @@
 export interface FeatureMatrixRow {
   feature: string;
   group: string;
-  status: "implemented" | "mock" | "planned";
+  status: "implemented" | "prototype" | "mock" | "planned";
   notes: string;
   route?: string;
 }
@@ -56,11 +56,11 @@ export const FEATURE_MATRIX: FeatureMatrixRow[] = [
     route: "/tracker",
   },
   {
-    feature: "AI Application Assistant (source-grounded)",
-    group: "Planned",
-    status: "mock",
+    feature: "BridgeAI — source-grounded AI Application Assistant",
+    group: "AI Assistant",
+    status: "prototype",
     notes:
-      "Interactive UI with scripted, rule-grounded replies citing original source metadata. Live RAG LLM backend is scheduled post-semifinal.",
+      "Implemented as an early prototype powered by the Gemini API using only the synthetic demo data on screen (with deterministic offline fallback). Explains rules, cites sources, drafts organizer clarification emails, and requires confirmation before any action.",
     route: "/ai-assistant",
   },
   {
@@ -72,18 +72,18 @@ export const FEATURE_MATRIX: FeatureMatrixRow[] = [
     route: "/admin",
   },
   {
-    feature: "Production backend (Node/Express + PostgreSQL + SSO)",
+    feature: "BridgeAI production hardening (verified ingestion, accuracy & safety review)",
     group: "Next step",
     status: "planned",
     notes:
-      "Replace deterministic localStorage dummy data with persistent REST API, relational rule schema, encrypted file vault, and university SSO.",
+      "Verified source ingestion pipeline, structured accuracy evaluation with pilot students, safety review, and backend integration with real listings.",
   },
   {
-    feature: "Single-university pilot cohort validation",
+    feature: "Production backend (Node/Express + PostgreSQL + SSO) & campus pilot",
     group: "Next step",
     status: "planned",
     notes:
-      "Measure completion rate with 50–100 undergraduate pilot testers against our survey baseline (90.3% abandonment).",
+      "Replace deterministic localStorage dummy data with persistent REST API, relational rule schema, encrypted file vault, university SSO, and a 50–100 student pilot cohort.",
   },
 ];
 

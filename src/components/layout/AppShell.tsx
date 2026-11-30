@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StatusShape } from "@/components/ui/Shapes";
+import { BridgeAiMark } from "@/components/ai/BridgeAiMark";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { usePageTransition } from "@/components/transitions/PageTransitionProvider";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
@@ -43,6 +44,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const startTour = useCampusBridgeStore((s) => s.startTour);
   const setTutorialsEnabled = useCampusBridgeStore((s) => s.setTutorialsEnabled);
   const signOut = useCampusBridgeStore((s) => s.signOut);
+  const bridgeAiDrawerOpen = useCampusBridgeStore((s) => s.bridgeAiDrawerOpen);
+  const openBridgeAi = useCampusBridgeStore((s) => s.openBridgeAi);
+  const closeBridgeAi = useCampusBridgeStore((s) => s.closeBridgeAi);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const theme = getSectionTheme(pathname);
@@ -177,7 +181,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
 
-              {/* More Menu (Planned Mocks, Progress, Tour, Home page, Sign out) */}
+              {/* Persistent BridgeAI Entry in App Navbar */}
+              <button
+                type="button"
+                data-tour="nav-bridgeai"
+                onClick={() => {
+                  if (pathname === "/ai-assistant") return;
+                  if (bridgeAiDrawerOpen) closeBridgeAi();
+                  else openBridgeAi();
+                }}
+                aria-expanded={bridgeAiDrawerOpen || pathname === "/ai-assistant"}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors cursor-pointer",
+                  bridgeAiDrawerOpen || pathname === "/ai-assistant"
+                    ? "bg-[#3658D3] text-white"
+                    : "bg-[#DCE8FA] text-[#383030] hover:bg-[#383030] hover:text-white"
+                )}
+              >
+                <BridgeAiMark
+                  size={16}
+                  inverted={bridgeAiDrawerOpen || pathname === "/ai-assistant"}
+                />
+                <span>BridgeAI</span>
+              </button>
+
+              {/* More Menu (BridgeAI page, Planned Admin, Progress, Tour, Home page, Sign out) */}
               <div ref={moreRef} className="relative ml-1">
                 <button
                   type="button"
@@ -186,7 +214,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors cursor-pointer",
                     moreOpen ||
-                      pathname === "/ai-assistant" ||
                       pathname === "/admin" ||
                       pathname === "/progress"
                       ? "bg-[#F6F0E5] text-[#383030]"
@@ -209,10 +236,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       className="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#383030] hover:bg-white transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <StatusShape status="planned" size={13} />
-                        AI Assistant
+                        <BridgeAiMark size={15} />
+                        BridgeAI
                       </span>
-                      <span className="text-[11px] text-[#707070]">Planned</span>
+                      <span className="rounded-full bg-[#D9F0EA] px-2 py-0.5 text-[10px] font-semibold text-[#383030]">
+                        Prototype
+                      </span>
                     </TransitionLink>
                     <TransitionLink
                       href="/admin"
@@ -312,9 +341,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="pt-2 flex flex-wrap gap-2">
                 <TransitionLink
                   href="/ai-assistant"
-                  className="rounded-full border border-dashed border-[#383030] px-3.5 py-1.5 text-xs font-medium text-[#383030]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE8FA] px-3.5 py-1.5 text-xs font-semibold text-[#383030]"
                 >
-                  AI Assistant (Planned)
+                  <BridgeAiMark size={13} />
+                  BridgeAI (Prototype)
                 </TransitionLink>
                 <TransitionLink
                   href="/admin"

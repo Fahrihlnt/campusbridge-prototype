@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { TourEngine } from "@/components/tutorial/TourEngine";
 import { HowItWorksDrawer } from "@/components/tutorial/HowItWorksDrawer";
+import { BridgeAiDrawer } from "@/components/ai/BridgeAiDrawer";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
 import { getSectionTheme } from "@/lib/sectionTheme";
 
@@ -42,6 +43,7 @@ export default function AppRoutesLayout({
   return (
     <>
       <AppShell>{children}</AppShell>
+      <BridgeAiDrawer />
       <TourEngine />
       <HowItWorksDrawer />
     </>

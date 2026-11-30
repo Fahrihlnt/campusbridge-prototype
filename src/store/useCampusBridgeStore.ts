@@ -9,10 +9,12 @@ import {
   NotificationItem,
   NotificationPreferences,
   Opportunity,
+  ChecklistTask,
   StudentDocument,
   StudentProfile,
   ToastItem,
 } from "@/types";
+import type { AssistantScreen } from "@/lib/ai/types";
 import { INITIAL_DEMO_DATE, addDemoDays, daysUntil } from "@/lib/clock";
 import { evaluateOpportunity } from "@/lib/eligibility";
 import { INITIAL_STUDENT } from "@/data/student";
@@ -42,6 +44,7 @@ interface CampusBridgeState {
   bookmarks: string[];
   compareIds: string[];
   checklistCompleted: Record<string, boolean>;
+  customChecklistTasks: Record<string, ChecklistTask[]>;
   notifications: NotificationItem[];
   notificationPrefs: NotificationPreferences;
   lastNotificationBump: number;
@@ -58,6 +61,9 @@ interface CampusBridgeState {
   activeTourId: string | null;
   activeTourStep: number;
   howItWorksScreenId: string | null;
+  bridgeAiDrawerOpen: boolean;
+  bridgeAiFocusListingId: string | null;
+  bridgeAiScreenOverride: AssistantScreen | null;
 
   // Student actions
   updateStudent: (patch: Partial<StudentProfile>) => void;
@@ -79,6 +85,10 @@ interface CampusBridgeState {
   moveApplication: (opportunityId: string, stage: ApplicationStage) => void;
   removeApplication: (opportunityId: string) => void;
   toggleChecklistItem: (taskId: string) => void;
+  addCustomChecklistTasks: (
+    opportunityId: string,
+    tasks: ChecklistTask[]
+  ) => void;
 
   // Clock & Notification actions
   advanceClock: (days: number) => void;
@@ -108,6 +118,15 @@ interface CampusBridgeState {
   openHowItWorks: (screenId: string) => void;
   closeHowItWorks: () => void;
 
+  // BridgeAI UI drawer state (ephemeral, never mutates data on its own)
+  openBridgeAi: (opts?: {
+    focusListingId?: string | null;
+    screenOverride?: AssistantScreen | null;
+  }) => void;
+  closeBridgeAi: () => void;
+  setBridgeAiFocusListing: (listingId: string | null) => void;
+  setBridgeAiScreenOverride: (screen: AssistantScreen | null) => void;
+
   // Session actions (dummy login, no real auth)
   setHasHydrated: (hydrated: boolean) => void;
   completeOnboarding: () => void;
@@ -135,6 +154,7 @@ const cloneSeed = () => ({
   bookmarks: [...INITIAL_BOOKMARKS],
   compareIds: [] as string[],
   checklistCompleted: {} as Record<string, boolean>,
+  customChecklistTasks: {} as Record<string, ChecklistTask[]>,
   notifications: structuredClone(INITIAL_NOTIFICATIONS),
   notificationPrefs: { ...INITIAL_NOTIFICATION_PREFS },
   lastNotificationBump: 0,
@@ -159,6 +179,9 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
       activeTourId: null,
       activeTourStep: 0,
       howItWorksScreenId: null,
+      bridgeAiDrawerOpen: false,
+      bridgeAiFocusListingId: null,
+      bridgeAiScreenOverride: null,
 
       updateStudent: (patch) =>
         set((state) => ({
@@ -322,6 +345,28 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
             [taskId]: !state.checklistCompleted[taskId],
           },
         })),
+
+      addCustomChecklistTasks: (opportunityId, tasks) => {
+        set((state) => {
+          const existing = state.customChecklistTasks[opportunityId] ?? [];
+          const existingIds = new Set(existing.map((t) => t.id));
+          const merged = [
+            ...existing,
+            ...tasks.filter((t) => !existingIds.has(t.id)),
+          ];
+          return {
+            customChecklistTasks: {
+              ...state.customChecklistTasks,
+              [opportunityId]: merged,
+            },
+          };
+        });
+        get().pushToast({
+          title: "Preparation tasks added",
+          description: `${tasks.length} dated step(s) saved to your Readiness Analyzer checklist.`,
+          variant: "success",
+        });
+      },
 
       advanceClock: (days) => {
         const state = get();
@@ -552,6 +597,9 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
           activeTourId: null,
           activeTourStep: 0,
           howItWorksScreenId: null,
+          bridgeAiDrawerOpen: false,
+          bridgeAiFocusListingId: null,
+          bridgeAiScreenOverride: null,
           toasts: [
             {
               id: `toast-reset-${Date.now()}`,
@@ -629,6 +677,28 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
 
       closeHowItWorks: () => set({ howItWorksScreenId: null }),
 
+      openBridgeAi: (opts) =>
+        set((state) => ({
+          bridgeAiDrawerOpen: true,
+          bridgeAiFocusListingId:
+            opts && "focusListingId" in opts
+              ? (opts.focusListingId ?? null)
+              : state.bridgeAiFocusListingId,
+          bridgeAiScreenOverride:
+            opts && "screenOverride" in opts
+              ? (opts.screenOverride ?? null)
+              : state.bridgeAiScreenOverride,
+          howItWorksScreenId: null,
+        })),
+
+      closeBridgeAi: () => set({ bridgeAiDrawerOpen: false }),
+
+      setBridgeAiFocusListing: (listingId) =>
+        set({ bridgeAiFocusListingId: listingId }),
+
+      setBridgeAiScreenOverride: (screen) =>
+        set({ bridgeAiScreenOverride: screen }),
+
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
 
       completeOnboarding: () =>
@@ -643,6 +713,7 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
           activeTourId: null,
           activeTourStep: 0,
           howItWorksScreenId: null,
+          bridgeAiDrawerOpen: false,
         }),
 
       loadDemoProfile: () => {
@@ -724,6 +795,7 @@ export const useCampusBridgeStore = create<CampusBridgeState>()(
         bookmarks: state.bookmarks,
         compareIds: state.compareIds,
         checklistCompleted: state.checklistCompleted,
+        customChecklistTasks: state.customChecklistTasks,
         notifications: state.notifications,
         notificationPrefs: state.notificationPrefs,
         lastNotificationBump: state.lastNotificationBump,

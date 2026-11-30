@@ -47,5 +47,15 @@ npm run start
 8. **Application Tracker (`/tracker`):** Drag a white card across the four pastel columns (`Saved`, `Preparing`, `Submitted`, `Result`).
 9. **Roadmap (`/roadmap`):** View the month-grouped charcoal node line with the vermilion Today triangle, and toggle **Month calendar**.
 10. **Smart Tiered Reminders (`/notifications`):** Open **Demo controls** (`Alt+D`), click **`+3 days`** (`29 Nov` → `2 Dec 2026`), watch the top-bar yellow count shape pop, and open **Notifications** to show the new **`D-3`** reminder explicitly naming what is still incomplete.
-11. **Planned AI Assistant Mock (`/ai-assistant`):** Open the clearly badged **`Planned: prototype mock`** assistant, click a prompt pill, and highlight the **Cited source** block under the reply.
-12. **Prototype Progress (`/progress`):** Conclude on the honest feature status table distinguishing live prototype features from scripted mocks and next-phase backend milestones.
+11. **BridgeAI Application Assistant (`/ai-assistant` or any screen's `BridgeAI` drawer):** Open **BridgeAI** from the top bar or floating launcher, ask *"Why is my match 83% for TechNova?"* or draft an organizer clarification email on an ambiguous listing, inspect the **Grounded in listing source** tier label and clickable citations, and test an action confirmation step.
+12. **Prototype Progress (`/progress`):** Conclude on the honest feature status table distinguishing live prototype modules (including BridgeAI as an early prototype) from planned mocks (Admin Curation) and next-phase milestones.
+
+---
+
+## AI Disclosure (BridgeAI)
+
+- **Provider & Model:** CAMPUSBRIDGE includes **BridgeAI**, an optional early-prototype AI Application Assistant powered by the **Google Gemini API** (`gemini-3.5-flash-lite` by default, configurable via `GEMINI_MODEL`, called strictly server-side from `/api/assistant`).
+- **Role & Boundaries:** BridgeAI **explains and guides only**. It never calculates or overrides eligibility scores — the deterministic, unit-testable rule engine (`src/lib/eligibility.ts`) is always the single source of truth for `Met`, `Unmet`, and `Unverified` statuses. Core platform features do not depend on BridgeAI.
+- **Synthetic Data Only:** All student profiles, documents, listings, and source excerpts in this prototype are synthetic dummy data. Do not enter real personal information into BridgeAI.
+- **Honest Limitations:** BridgeAI cannot submit applications, contact organizers (clarification emails are copyable drafts only), or guarantee admission/selection outcomes. Free-tier Gemini API requests are subject to Google AI Studio project RPM/TPM/RPD limits; if the API key is not configured, quota is reached, or `?ai=mock` is set, BridgeAI falls back seamlessly to a personalized offline scripted mode marked `"Offline answer"`.
+- **Local & Vercel Setup:** Put `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) in `.env.local` for local testing or in Vercel Project Settings → Environment Variables. Never commit real API keys.

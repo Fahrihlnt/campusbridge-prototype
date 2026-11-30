@@ -64,8 +64,15 @@ export function getSectionTheme(pathname: string): SectionTheme {
       tourId: "profile",
     };
   }
+  if (pathname.startsWith("/ai-assistant")) {
+    return {
+      id: "bridge-ai",
+      frameColor: PALETTE.frameSky,
+      accentColor: PALETTE.cobalt,
+      tourId: "bridge-ai",
+    };
+  }
   if (
-    pathname.startsWith("/ai-assistant") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/progress")
   ) {

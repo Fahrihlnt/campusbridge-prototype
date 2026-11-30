@@ -198,6 +198,30 @@ function MiniFeatureAnimation({
             <rect x="70" y="114" width="180" height="22" rx="11" fill={PALETTE.ink} />
           </g>
         )}
+
+        {screenId === "bridge-ai" && (
+          <g>
+            {/* Source card -> stem -> BridgeAI arch+node -> cited answer */}
+            <rect className="mini-ai-step" x="20" y="34" width="76" height="82" rx="18" fill={PALETTE.frameButter} />
+            <circle cx="44" cy="58" r="7" fill={PALETTE.mint} />
+            <rect x="34" y="74" width="48" height="7" rx="3.5" fill={PALETTE.ink} />
+            <rect x="34" y="88" width="36" height="7" rx="3.5" fill="#9E9D9C" />
+            <line x1="96" y1="75" x2="128" y2="75" stroke={PALETTE.ink} strokeWidth="2" />
+            <g className="mini-ai-step" transform="translate(132, 46)">
+              <path d="M 4 50 A 22 22 0 0 1 48 50 Z" fill={PALETTE.cobalt} />
+              <line x1="26" y1="28" x2="26" y2="16" stroke={PALETTE.ink} strokeWidth="2.2" />
+              <circle cx="26" cy="11" r="8" fill={PALETTE.mint} stroke={PALETTE.ink} strokeWidth="2" />
+            </g>
+            <line x1="184" y1="75" x2="212" y2="75" stroke={PALETTE.ink} strokeWidth="2" />
+            <g className="mini-ai-step">
+              <rect x="212" y="34" width="88" height="82" rx="18" fill="#FFFFFF" stroke="#E5DFD5" strokeWidth="1.5" />
+              <rect x="224" y="48" width="42" height="12" rx="6" fill={PALETTE.mint} />
+              <rect x="224" y="68" width="64" height="7" rx="3.5" fill={PALETTE.ink} />
+              <rect x="224" y="82" width="52" height="7" rx="3.5" fill="#9E9D9C" />
+              <rect x="224" y="96" width="46" height="10" rx="5" fill={PALETTE.frameSky} />
+            </g>
+          </g>
+        )}
       </svg>
     </div>
   );

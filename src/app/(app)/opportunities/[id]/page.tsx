@@ -68,6 +68,13 @@ export default function OpportunityDetailPage() {
   const applications = useCampusBridgeStore((s) => s.applications);
   const bookmarks = useCampusBridgeStore((s) => s.bookmarks);
   const checklistCompleted = useCampusBridgeStore((s) => s.checklistCompleted);
+  const customChecklistTasks = useCampusBridgeStore(
+    (s) => s.customChecklistTasks
+  );
+  const setBridgeAiScreenOverride = useCampusBridgeStore(
+    (s) => s.setBridgeAiScreenOverride
+  );
+  const openBridgeAi = useCampusBridgeStore((s) => s.openBridgeAi);
 
   const toggleBookmark = useCampusBridgeStore((s) => s.toggleBookmark);
   const addApplication = useCampusBridgeStore((s) => s.addApplication);
@@ -86,6 +93,24 @@ export default function OpportunityDetailPage() {
   const [tipsDoc, setTipsDoc] = useState<StudentDocument | null>(null);
   const [flippedReqId, setFlippedReqId] = useState<string | null>(null);
 
+  // Support deep links like /opportunities/[id]?tab=analyzer from BridgeAI actions
+  useEffect(() => {
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    if (tabParam === "analyzer") {
+      setActiveTab("analyzer");
+    }
+  }, [oppId]);
+
+  // Keep BridgeAI drawer aware of whether the student is on Eligibility or Readiness Analyzer
+  useEffect(() => {
+    setBridgeAiScreenOverride(
+      activeTab === "analyzer" ? "readiness-analyzer" : null
+    );
+    return () => {
+      setBridgeAiScreenOverride(null);
+    };
+  }, [activeTab, setBridgeAiScreenOverride]);
+
   const evaluation = useMemo(() => {
     if (!opportunity) return null;
     return evaluateOpportunity(opportunity, student, documents, currentDate);
@@ -93,13 +118,18 @@ export default function OpportunityDetailPage() {
 
   const checklist = useMemo(() => {
     if (!opportunity || !evaluation) return [];
-    return buildReadinessChecklist(
+    const base = buildReadinessChecklist(
       opportunity,
       evaluation,
       checklistCompleted,
       currentDate
     );
-  }, [opportunity, evaluation, checklistCompleted, currentDate]);
+    const custom = (customChecklistTasks[opportunity.id] ?? []).map((t) => ({
+      ...t,
+      completed: Boolean(checklistCompleted[t.id]),
+    }));
+    return [...base, ...custom];
+  }, [opportunity, evaluation, checklistCompleted, customChecklistTasks, currentDate]);
 
   // GSAP animated match score count-up whenever matchScore changes
   const matchDisplayRef = useRef<HTMLSpanElement | null>(null);
@@ -350,11 +380,20 @@ export default function OpportunityDetailPage() {
             </div>
 
             <div className="pt-1">
-              <Link href={`/ai-assistant?opp=${opportunity.id}`}>
-                <PillButton variant="planned" size="sm">
-                  Ask AI assistant (Planned mock)
-                </PillButton>
-              </Link>
+              <PillButton
+                variant="secondary"
+                size="sm"
+                className="bg-[#DCE8FA] hover:bg-[#3658D3] hover:text-white text-[#383030]"
+                onClick={() =>
+                  openBridgeAi({
+                    focusListingId: opportunity.id,
+                    screenOverride:
+                      activeTab === "analyzer" ? "readiness-analyzer" : null,
+                  })
+                }
+              >
+                Ask BridgeAI about this listing
+              </PillButton>
             </div>
           </div>
         </aside>

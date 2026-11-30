@@ -24,7 +24,9 @@ export function LandingProgressSection() {
   const reducedMotion = useReducedMotion();
   const { scrollToSection } = useLandingNav();
 
-  const implemented = FEATURE_MATRIX.filter((f) => f.status === "implemented");
+  const implemented = FEATURE_MATRIX.filter(
+    (f) => f.status === "implemented" || f.status === "prototype"
+  );
   const mocksAndPlanned = FEATURE_MATRIX.filter(
     (f) => f.status === "mock" || f.status === "planned"
   );
@@ -88,7 +90,7 @@ export function LandingProgressSection() {
             </p>
             <p className="text-sm text-[#383030]/80 mt-1">
               Eligibility engine, document readiness, tiered reminders, tracker,
-              roadmap, and guided tutorials.
+              roadmap, tutorials, and BridgeAI (early prototype).
             </p>
           </div>
 
@@ -97,11 +99,11 @@ export function LandingProgressSection() {
               {mockCount}
             </p>
             <p className="font-display text-lg font-semibold text-[#383030] mt-2.5">
-              Scripted prototype mocks
+              Scripted prototype mock
             </p>
             <p className="text-sm text-[#707070] mt-1">
-              AI Application Assistant and Admin Curation panel, clearly badged
-              Planned inside the workspace.
+              Admin Curation panel is clearly badged Planned inside the
+              workspace until campus curator roles go live.
             </p>
           </div>
 
@@ -113,8 +115,8 @@ export function LandingProgressSection() {
               Next phase milestones
             </p>
             <p className="text-sm text-[#383030]/80 mt-1">
-              Node/Express + PostgreSQL backend with university SSO and a
-              single-campus pilot cohort.
+              Verified source ingestion, BridgeAI pilot accuracy &amp; safety
+              review, and Node/Express + PostgreSQL backend with SSO.
             </p>
           </div>
         </div>

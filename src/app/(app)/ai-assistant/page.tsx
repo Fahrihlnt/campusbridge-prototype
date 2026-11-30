@@ -1,324 +1,224 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { ExternalLink, Send } from "lucide-react";
 import { useCampusBridgeStore } from "@/store/useCampusBridgeStore";
+import { computeProfileCompleteness } from "@/lib/eligibility";
+import { formatDemoDate, isExpiringSoon } from "@/lib/clock";
+import { BridgeAiChat } from "@/components/ai/BridgeAiChat";
+import { BridgeAiMark } from "@/components/ai/BridgeAiMark";
+import { PALETTE, PillMeter, StatusShape } from "@/components/ui/Shapes";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import {
-  buildReadinessChecklist,
-  evaluateOpportunity,
-} from "@/lib/eligibility";
-import { daysUntil, formatDemoDate } from "@/lib/clock";
-import { StatusBadge, VerificationBadge } from "@/components/ui/Badges";
-import { PillButton } from "@/components/ui/PillButton";
-import { StatusShape } from "@/components/ui/Shapes";
-
-interface ChatMessage {
-  id: string;
-  role: "assistant" | "user";
-  content: string;
-  citedSource?: {
-    sourceName: string;
-    sourceUrl: string;
-    updatedAt: string;
-    verification: "verified" | "unverified";
-    opportunityId: string;
-    opportunityTitle: string;
-  };
-}
-
-const QUICK_PROMPTS = [
-  "Am I eligible for this opportunity right now?",
-  "What documents am I still missing and how long will they take?",
-  "Are there any unclear or ambiguous requirements here?",
-  "Outline a strong motivation letter using my profile",
-];
+  ScreenHelpButton,
+  ScreenTourTrigger,
+} from "@/components/tutorial/ScreenHelpButton";
 
 export default function AiAssistantPage() {
   const currentDate = useCampusBridgeStore((s) => s.currentDate);
   const student = useCampusBridgeStore((s) => s.student);
   const documents = useCampusBridgeStore((s) => s.documents);
   const opportunities = useCampusBridgeStore((s) => s.opportunities);
-  const checklistCompleted = useCampusBridgeStore((s) => s.checklistCompleted);
+  const applications = useCampusBridgeStore((s) => s.applications);
 
-  const [selectedOppId, setSelectedOppId] = useState(
-    "technova-summer-internship"
-  );
-  const [input, setInput] = useState("");
+  const [focusListingId, setFocusListingId] = useState<string | null>(null);
 
   useEffect(() => {
     const oppParam = new URLSearchParams(window.location.search).get("opp");
     if (oppParam && opportunities.some((o) => o.id === oppParam)) {
-      setSelectedOppId(oppParam);
+      setFocusListingId(oppParam);
     }
   }, [opportunities]);
 
-  const selectedOpp = useMemo(
+  const completeness = useMemo(
+    () => computeProfileCompleteness(student, documents),
+    [student, documents]
+  );
+
+  const readyDocsCount = useMemo(
     () =>
-      opportunities.find((o) => o.id === selectedOppId) ?? opportunities[0],
-    [opportunities, selectedOppId]
+      documents.filter(
+        (d) => d.status === "ready" && !isExpiringSoon(d.expiresAt, currentDate).expired
+      ).length,
+    [documents, currentDate]
   );
 
-  const evaluation = useMemo(
-    () => evaluateOpportunity(selectedOpp, student, documents, currentDate),
-    [selectedOpp, student, documents, currentDate]
-  );
-
-  const checklist = useMemo(
-    () =>
-      buildReadinessChecklist(
-        selectedOpp,
-        evaluation,
-        checklistCompleted,
-        currentDate
-      ),
-    [selectedOpp, evaluation, checklistCompleted, currentDate]
-  );
-
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: "msg-welcome",
-      role: "assistant",
-      content:
-        "This is a planned prototype mock of the AI Application Assistant. Pick any opportunity above and ask a question — answers are scripted from our deterministic rule engine and always cite the listing source underneath.",
-      citedSource: {
-        sourceName: selectedOpp.sourceName,
-        sourceUrl: selectedOpp.sourceUrl,
-        updatedAt: selectedOpp.updatedAt,
-        verification: selectedOpp.verification,
-        opportunityId: selectedOpp.id,
-        opportunityTitle: selectedOpp.title,
-      },
-    },
-  ]);
-
-  const buildGroundedReply = (question: string): string => {
-    const q = question.toLowerCase();
-    const daysLeft = daysUntil(selectedOpp.deadline, currentDate);
-    const unmet = evaluation.results.filter((r) => r.status === "unmet");
-    const unverified = evaluation.results.filter(
-      (r) => r.status === "unverified"
-    );
-    const ambiguous = evaluation.results.filter((r) => r.requirement.ambiguous);
-
-    if (q.includes("ambiguous") || q.includes("unclear")) {
-      if (ambiguous.length === 0) {
-        return `All ${evaluation.totalCount} requirements for ${selectedOpp.title} have explicit criteria from ${selectedOpp.organizer}. ${
-          unverified.length > 0
-            ? `${unverified.length} item remains Unverified only because your profile field is blank (${unverified.map((u) => u.requirement.label).join(", ")}).`
-            : "None are flagged unclear."
-        }`;
-      }
-      return `Flagged ${ambiguous.length} unclear requirement(s) in ${selectedOpp.title}:\n\n${ambiguous
-        .map(
-          (a) =>
-            `• ${a.requirement.label} — Organizer wrote: "${a.requirement.organizerWording}". Confirm directly with ${selectedOpp.organizer} before submitting.`
-        )
-        .join("\n")}`;
-    }
-
-    if (q.includes("document") || q.includes("missing") || q.includes("long")) {
-      const missingDocs = evaluation.documentReadiness.items.filter(
-        (i) => !i.isReady
-      );
-      const totalMins = checklist
-        .filter((t) => !t.completed)
-        .reduce((sum, t) => sum + t.effortMinutes, 0);
-      if (missingDocs.length === 0) {
-        return `All ${evaluation.documentReadiness.totalCount} required documents for ${selectedOpp.title} are already Ready in your library. Remaining review effort is about ${totalMins} minutes before ${formatDemoDate(selectedOpp.deadline)} (${daysLeft} days left).`;
-      }
-      return `For ${selectedOpp.title}, ${evaluation.documentReadiness.readyCount}/${evaluation.documentReadiness.totalCount} required documents are Ready. Still needed:\n\n${missingDocs
-        .map((m) => `• ${m.document.name} (currently ${m.document.status})`)
-        .join("\n")}\n\nEstimated remaining work: ~${totalMins} minutes. Deadline is ${formatDemoDate(selectedOpp.deadline)} (${daysLeft} days left).`;
-    }
-
-    if (q.includes("motivation") || q.includes("outline") || q.includes("essay")) {
-      return `Four-part outline for ${selectedOpp.title} grounded in ${student.name}'s profile:\n\n1. Opening: Start with your 2nd Place National Web Competition result and interest in ${student.interests.join(", ")}.\n2. Evidence: Cite your ${student.major} GPA (${student.gpa.toFixed(2)}, Sem ${student.semester}), 3-month Frontend Engineering Internship, and ${student.skills.slice(0, 4).join(", ")}.\n3. Program fit: Tie directly to ${selectedOpp.organizer} ("${selectedOpp.summary}").\n4. Next impact: Explain how ${selectedOpp.fundingOrBenefit} helps you contribute back on campus.`;
-    }
-
-    return `Live eligibility summary for ${selectedOpp.title} (closes ${formatDemoDate(selectedOpp.deadline)}, ${daysLeft} days left):\n\n• Match: ${evaluation.matchScore}% (${evaluation.metCount}/${evaluation.totalCount} Met${
-      evaluation.potentialScore > evaluation.matchScore
-        ? `, up to ${evaluation.potentialScore}% potential`
-        : ""
-    })\n• Documents ready: ${evaluation.documentReadiness.readyCount}/${evaluation.documentReadiness.totalCount}\n${
-      unverified.length > 0
-        ? `• Unverified: ${unverified.map((u) => u.requirement.label).join("; ")}\n`
-        : ""
-    }${
-      unmet.length > 0
-        ? `• Unmet: ${unmet.map((u) => u.requirement.label).join("; ")}`
-        : "• Zero unmet requirements."
-    }`;
-  };
-
-  const sendQuestion = (questionText: string) => {
-    const clean = questionText.trim();
-    if (!clean) return;
-
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: clean,
-    };
-    const replyMsg: ChatMessage = {
-      id: `bot-${Date.now() + 1}`,
-      role: "assistant",
-      content: buildGroundedReply(clean),
-      citedSource: {
-        sourceName: selectedOpp.sourceName,
-        sourceUrl: selectedOpp.sourceUrl,
-        updatedAt: selectedOpp.updatedAt,
-        verification: selectedOpp.verification,
-        opportunityId: selectedOpp.id,
-        opportunityTitle: selectedOpp.title,
-      },
-    };
-
-    setMessages((prev) => [...prev, userMsg, replyMsg]);
-    setInput("");
-  };
+  const toeflDoc = documents.find((d) => d.id === "toefl_cert");
+  const toeflExp = isExpiringSoon(toeflDoc?.expiresAt ?? null, currentDate);
+  const verifiedCount = opportunities.filter(
+    (o) => o.verification === "verified"
+  ).length;
+  const unverifiedListingsCount = opportunities.length - verifiedCount;
+  const activeAppsCount = applications.filter(
+    (a) => a.stage !== "result"
+  ).length;
 
   return (
     <div className="space-y-8 pb-16">
-      {/* Honest Dashed Planned Header */}
-      <section className="cb-planned-block p-7 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-3 max-w-3xl">
-          <StatusBadge status="planned" label="Planned: prototype mock" />
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-[0.98] text-[#383030]">
-            AI Application Assistant
-          </h1>
-          <p className="text-[16px] text-[#707070] leading-relaxed">
-            This feature is planned for after the semifinal. In this prototype,
-            replies are scripted and grounded in your local rule engine and
-            listing metadata — no external LLM API calls are made.
-          </p>
-        </div>
+      <ScreenTourTrigger tourId="bridge-ai" />
 
-        <Link
-          href="/progress"
-          className="text-sm font-medium text-[#3658D3] cb-link shrink-0"
-        >
-          See full progress matrix →
-        </Link>
-      </section>
+      {/* Asymmetric Nod Two-Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Giant Heading + Honest Prototype Disclosure + Transparency Panel */}
+        <aside className="lg:col-span-5 space-y-6">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#D9F0EA] px-3.5 py-1.5 text-xs font-semibold text-[#383030]">
+                <BridgeAiMark size={15} />
+                <span>Prototype</span>
+              </span>
+              <ScreenHelpButton screenId="bridge-ai" />
+            </div>
 
-      {/* Source Context Selector */}
-      <div className="rounded-[24px] bg-[#FDFAF5] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="text-[#707070]">Grounded source:</span>
-          <select
-            aria-label="Select opportunity context"
-            value={selectedOpp.id}
-            onChange={(e) => setSelectedOppId(e.target.value)}
-            className="rounded-full bg-white border border-[#E5DFD5] px-4 py-2 text-sm font-medium text-[#383030]"
+            <h1 className="font-display text-5xl sm:text-6xl lg:text-[68px] font-semibold leading-[0.94] tracking-[-0.03em] text-[#383030]">
+              BridgeAI
+            </h1>
+
+            <p className="text-[16px] text-[#707070] leading-relaxed">
+              Your source-grounded application guide. BridgeAI uses the Gemini
+              API with only the synthetic demo data on screen to explain rules
+              and plan next steps — the deterministic rule engine always decides
+              eligibility.
+            </p>
+          </div>
+
+          {/* Focus Listing Selector */}
+          <div
+            data-tour="bridgeai-focus"
+            className="rounded-[24px] bg-[#FDFAF5] p-5 space-y-2.5"
           >
-            {opportunities.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.title} ({o.category})
-              </option>
-            ))}
-          </select>
-        </div>
+            <label
+              htmlFor="bridgeai-focus-select"
+              className="block text-xs font-semibold text-[#383030]"
+            >
+              Focus listing (optional)
+            </label>
+            <select
+              id="bridgeai-focus-select"
+              value={focusListingId ?? ""}
+              onChange={(e) => setFocusListingId(e.target.value || null)}
+              className="w-full rounded-full bg-white border border-[#E5DFD5] px-4 py-2.5 text-sm font-medium text-[#383030]"
+            >
+              <option value="">All 12 listings (workspace overview)</option>
+              {opportunities.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.title} ({o.category})
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-[#707070]">
+              Context rebuilds live on every message whenever you update your
+              profile, upload a document, or advance the demo clock.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-3 text-xs">
-          <VerificationBadge status={selectedOpp.verification} />
-          <Link
-            href={`/opportunities/${selectedOpp.id}`}
-            className="font-medium text-[#3658D3] hover:text-[#383030]"
+          {/* Explainability Panel: "What BridgeAI can see right now" */}
+          <section
+            data-tour="bridgeai-context-panel"
+            className="rounded-[28px] bg-[#FDFAF5] p-6 space-y-5"
+            aria-label="What BridgeAI can see right now"
           >
-            Open listing →
-          </Link>
-        </div>
-      </div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold text-[#383030]">
+                What BridgeAI can see right now
+              </h2>
+              <span className="text-xs font-medium text-[#707070]">
+                {formatDemoDate(currentDate, "d MMM yyyy")}
+              </span>
+            </div>
 
-      {/* Chat Stage (Dashed charcoal container) */}
-      <section className="cb-planned-block p-6 sm:p-8 space-y-6">
-        {/* Prompt Pills */}
-        <div className="flex flex-wrap gap-2">
-          {QUICK_PROMPTS.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => sendQuestion(prompt)}
-              className="rounded-full bg-white hover:bg-[#383030] hover:text-white border border-[#E5DFD5] px-4 py-2 text-xs font-medium text-[#383030] transition-colors cursor-pointer text-left"
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
-
-        {/* Messages */}
-        <div className="space-y-4 max-h-[460px] overflow-y-auto pr-1">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex gap-3 ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              {msg.role === "assistant" && (
-                <div className="pt-2 shrink-0">
-                  <StatusShape status="planned" size={20} />
+            <div className="space-y-3.5 text-sm">
+              {/* Profile */}
+              <div className="rounded-[20px] bg-white p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#383030]">
+                    <StatusShape
+                      status={completeness.percentage >= 85 ? "met" : "unverified"}
+                      size={13}
+                    />
+                    Student profile
+                  </span>
+                  <span className="font-display font-semibold text-base text-[#383030]">
+                    {completeness.percentage}%
+                  </span>
                 </div>
-              )}
+                <PillMeter
+                  filled={10 - completeness.missingFields.length}
+                  total={10}
+                  fillColor={PALETTE.cobalt}
+                  emptyColor="#EFE7DA"
+                  size="sm"
+                />
+                <p className="text-xs text-[#707070]">
+                  {student.name} · {student.major}, Sem {student.semester}, GPA{" "}
+                  {student.gpa.toFixed(2)}
+                  {completeness.missingFields.length > 0
+                    ? ` · ${completeness.missingFields.length} empty field(s)`
+                    : ""}
+                </p>
+              </div>
 
-              <div
-                className={`max-w-2xl rounded-[24px] p-5 text-[15px] leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-[#383030] text-white"
-                    : "bg-white text-[#383030]"
-                }`}
-              >
-                <p className="whitespace-pre-line">{msg.content}</p>
+              {/* Documents */}
+              <div className="rounded-[20px] bg-white p-4 flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#383030]">
+                    <StatusShape
+                      status={readyDocsCount === documents.length ? "met" : "unmet"}
+                      size={13}
+                    />
+                    Documents library
+                  </span>
+                  <p className="text-xs text-[#707070]">
+                    {readyDocsCount}/{documents.length} ready
+                    {toeflDoc?.expiresAt && toeflExp.expiringSoon
+                      ? ` · TOEFL expires ${formatDemoDate(toeflDoc.expiresAt)}`
+                      : ""}
+                  </p>
+                </div>
+                <TransitionLink
+                  href="/documents"
+                  className="text-xs font-medium text-[#3658D3] hover:text-[#383030] shrink-0"
+                >
+                  Open →
+                </TransitionLink>
+              </div>
 
-                {msg.citedSource && (
-                  <div className="mt-4 pt-3 border-t border-[#F2ECE2] flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2 text-[#707070]">
-                      <span className="font-semibold text-[#383030]">
-                        Cited source:
-                      </span>
-                      <a
-                        href={msg.citedSource.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[#3658D3] hover:underline"
-                      >
-                        {msg.citedSource.sourceName}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                      <span>
-                        · Updated {formatDemoDate(msg.citedSource.updatedAt)}
-                      </span>
-                    </div>
-                    <VerificationBadge status={msg.citedSource.verification} />
-                  </div>
-                )}
+              {/* Listings & Sources */}
+              <div className="rounded-[20px] bg-white p-4 flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#383030]">
+                    <StatusShape status="met" size={13} />
+                    Listings with source excerpts
+                  </span>
+                  <p className="text-xs text-[#707070]">
+                    {opportunities.length} listings ({verifiedCount} verified,{" "}
+                    {unverifiedListingsCount} unverified) · {activeAppsCount}{" "}
+                    tracked in pipeline
+                  </p>
+                </div>
+                <TransitionLink
+                  href="/progress"
+                  className="text-xs font-medium text-[#3658D3] hover:text-[#383030] shrink-0"
+                >
+                  Limits →
+                </TransitionLink>
               </div>
             </div>
-          ))}
-        </div>
+          </section>
+        </aside>
 
-        {/* Input */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            sendQuestion(input);
-          }}
-          className="flex gap-2.5 pt-4 border-t border-[#E5DFD5]"
+        {/* Right Column: Live BridgeAI Conversation */}
+        <section
+          data-tour="bridgeai-chat"
+          className="lg:col-span-7 rounded-[32px] bg-[#FDFAF5] border border-[#EFE7DA] p-5 sm:p-7 min-h-[600px] flex flex-col"
+          aria-label="BridgeAI conversation"
         >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask about ${selectedOpp.title} (scripted mock)...`}
-            className="flex-1 rounded-full bg-white border border-[#E5DFD5] px-5 py-3 text-sm text-[#383030] placeholder:text-[#9E9D9C]"
+          <BridgeAiChat
+            screen="ai-assistant"
+            focusListingId={focusListingId}
+            onClearFocusListing={() => setFocusListingId(null)}
           />
-          <PillButton type="submit" variant="dark" size="md">
-            <Send className="w-4 h-4" />
-            Ask mock
-          </PillButton>
-        </form>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

@@ -140,6 +140,8 @@ export interface Opportunity {
   sourceUrl: string;
   updatedAt: string; // YYYY-MM-DD
   verification: VerificationStatus;
+  /** Short announcement-style excerpt grounded in the listing's fictional source */
+  sourceExcerpt?: string;
   requiredDocuments: DocumentId[];
   requirements: OpportunityRequirement[];
   tags: string[];

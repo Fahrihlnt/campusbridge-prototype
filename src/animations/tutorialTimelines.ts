@@ -259,6 +259,17 @@ export function createHowItWorksLoop(
         stagger: 0.85,
         ease: "back.out(1.4)",
       }).to({}, { duration: 1.4 });
+    } else if (screenId === "bridge-ai") {
+      // Source card -> BridgeAI mark -> cited answer pill sequence
+      const steps = gsap.utils.toArray<SVGElement>(".mini-ai-step");
+      gsap.set(steps, { scale: 0.82, opacity: 0.2, transformOrigin: "50% 50%" });
+      tl.to(steps, {
+        scale: 1,
+        opacity: 1,
+        duration: 0.42,
+        stagger: 0.55,
+        ease: "back.out(1.6)",
+      }).to({}, { duration: 1.4 });
     } else {
       // Discover: tiles highlight & two slide into bottom compare bar
       const tiles = gsap.utils.toArray<SVGRectElement>(".mini-disc-tile");

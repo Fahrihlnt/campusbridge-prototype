@@ -8,7 +8,7 @@ import { FEATURE_MATRIX, TEAM_MEMBERS } from "@/lib/progressData";
 
 export default function ProgressPage() {
   const implementedCount = FEATURE_MATRIX.filter(
-    (f) => f.status === "implemented"
+    (f) => f.status === "implemented" || f.status === "prototype"
   ).length;
   const mockCount = FEATURE_MATRIX.filter((f) => f.status === "mock").length;
   const plannedCount = FEATURE_MATRIX.filter(
@@ -61,8 +61,8 @@ export default function ProgressPage() {
             Scripted prototype mocks
           </p>
           <p className="text-sm text-[#707070] mt-1">
-            AI Application Assistant and Admin Curation Panel are clearly badged
-            Planned throughout the app.
+            Admin Curation Panel remains a local Planned prototype mock; BridgeAI
+            runs as an early prototype using the Gemini API with demo data.
           </p>
         </div>
 
@@ -104,6 +104,12 @@ export default function ProgressPage() {
                   <td className="px-6 py-4">
                     {row.status === "implemented" ? (
                       <StatusBadge status="met" label="Implemented" size="sm" />
+                    ) : row.status === "prototype" ? (
+                      <StatusBadge
+                        status="met"
+                        label="Early prototype"
+                        size="sm"
+                      />
                     ) : row.status === "mock" ? (
                       <StatusBadge
                         status="planned"

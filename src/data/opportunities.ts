@@ -16,6 +16,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/nusantara-bright-future-2027",
     updatedAt: "2026-11-24",
     verification: "verified",
+    sourceExcerpt:
+      "Nusantara Education Foundation invites Indonesian undergraduate students (WNI) in at least Semester 3 with a minimum cumulative GPA of 3.50 to apply for Bright Future Scholarship 2027. Recipients receive full tuition coverage plus a Rp 2.5M monthly living stipend for STEM and digital leadership development. Applicants must demonstrate at least 12 months of campus or community organizational experience and upload an official transcript, active student ID card, finalized motivation letter, and signed recommendation letter through the official portal before 15 December 2026. Shortlisted candidates will be contacted in January 2027. For administrative questions, contact scholarships@nusantara-edu.example.org.",
     requiredDocuments: [
       "transcript",
       "student_id",
@@ -89,6 +91,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/technova-careers/summer-intern-2027",
     updatedAt: "2026-11-26",
     verification: "verified",
+    sourceExcerpt:
+      "TechNova Indonesia is opening applications for the TechNova Summer Internship (Bandung / Hybrid) for undergraduates majoring in Computer Science, Computer Engineering, Informatics, Information Technology, or Software Engineering. Interns earn Rp 4.5M per month with 1-on-1 engineering mentorship across frontend and platform squads. Candidates must have hands-on experience in React or Node.js, an English TOEFL ITP score of at least 500, and full-time availability for 3 consecutive months. Submit your CV, portfolio PDF, academic transcript, and TOEFL certificate on TechNova Careers Hub by 8 December 2026. Questions can be sent to campus-hiring@technova.example.org.",
     requiredDocuments: ["cv", "portfolio", "transcript", "toefl_cert"],
     tags: ["Paid", "Hybrid", "React", "Engineering"],
     requirements: [
@@ -166,6 +170,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/cybershield-ctf-2026",
     updatedAt: "2026-11-23",
     verification: "verified",
+    sourceExcerpt:
+      "CyberShield Indonesia presents the National Cybersecurity CTF Challenge 2026, a jeopardy-style competition covering web exploitation, cryptography, forensics, and network defense with a Rp 30M prize pool and industry certification vouchers. Registration is open to active Indonesian undergraduate students with cybersecurity or network security basics and a valid student ID scan. Teams of 2 to 4 members are preferred, though the call does not clarify whether solo entrants are permitted during online qualifiers before Jakarta finals. Register online at the CyberShield portal by 20 December 2026. Organizer contact: ctf-committee@cybershield.example.org.",
     requiredDocuments: ["student_id"],
     tags: ["Cybersecurity", "CTF", "Team", "National"],
     requirements: [
@@ -222,6 +228,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/asean-exchange-2027",
     updatedAt: "2026-11-28",
     verification: "unverified",
+    sourceExcerpt:
+      "Forwarded via the Campus International Affairs Bulletin (unverified listing — confirm final terms on the consortium website): ASEAN Mobility Consortium offers a one-semester student exchange in Singapore, Malaysia, or Thailand with tuition waiver plus flight and housing allowance. Applicants must have completed at least Semester 4, hold a cumulative GPA of at least 3.40, and present a TOEFL ITP score of 550 or higher. Required uploads include an academic transcript, TOEFL certificate, academic recommendation letter, valid passport copy, and personal exchange essay by 10 January 2027. Note: passport validity windows and host university course quotas are not specified in this bulletin; contact mobility@asean-consortium.example.org to verify.",
     requiredDocuments: [
       "transcript",
       "toefl_cert",
@@ -297,6 +305,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/campus-leadership-camp-2026",
     updatedAt: "2026-11-21",
     verification: "verified",
+    sourceExcerpt:
+      "Student Senate Nusantara welcomes active undergraduate students with at least 6 months of prior organizational experience to apply for Campus Leadership Camp, a fully funded 3-day on-site retreat in Lembang, Bandung with mentorship certification. Applicants submit their student ID card and a leadership reflection essay through the official portal before 12 December 2026. Selected participants must attend all 3 days actively, though the announcement notes that official letters for university class dispensation are not explicitly guaranteed. Reach the organizing committee at senate-camp@nusantara-student.example.org for schedule clarifications.",
     requiredDocuments: ["student_id", "essay"],
     tags: ["Leadership", "Retreat", "Funded", "Bandung"],
     requirements: [
@@ -351,6 +361,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/creative-guild-uiux-sprint",
     updatedAt: "2026-11-25",
     verification: "verified",
+    sourceExcerpt:
+      "Creative Guild Bandung hosts the 72-hour UI/UX Design Sprint Competition (Bandung / Online Pitch) with Rp 15M in prizes and annual Figma Pro seats. Student pairs (strictly teams of 2 designers) with Figma proficiency prototype an inclusive civic or campus service and pitch to product design mentors. Upload your student ID scan and design portfolio PDF via Creative Guild Event Hub by 4 December 2026. For sprint rules or partner inquiries, write to sprint@creativeguild.example.org.",
     requiredDocuments: ["student_id", "portfolio"],
     tags: ["UI/UX", "Figma", "Design Sprint"],
     requirements: [
@@ -403,6 +415,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/greencode-hackathon-2026",
     updatedAt: "2026-11-27",
     verification: "verified",
+    sourceExcerpt:
+      "GreenCode Alliance invites active university students skilled in React, Next.js, or Python to join Nusantara GreenTech Hackathon 2026 in Bandung (Hybrid) for a Rp 25M grant and cloud credits. Over 36 hours, participants build smart energy, waste-tracking, or green mobility tools. Teams of 2 to 4 members are encouraged, though the announcement does not clearly state whether cross-campus team pairings are allowed. Apply on GreenCode Alliance Portal with your CV, student ID card, and a short problem pitch essay by 5 December 2026. Contact hackathon@greencode.example.org for team rule clarification.",
     requiredDocuments: ["cv", "student_id", "essay"],
     tags: ["Hackathon", "Sustainability", "Web Dev"],
     requirements: [
@@ -472,6 +486,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/deeplab-research-intern-2027",
     updatedAt: "2026-11-28",
     verification: "verified",
+    sourceExcerpt:
+      "Nusantara Research Institute opens the DeepLab AI & Security Research Internship at its Bandung on-campus lab, offering a research allowance and potential paper co-authorship. Eligible candidates major in Computer Science, Computer Engineering, Electrical Engineering, or Informatics with a minimum GPA of 3.50, practical skills in Python or Network Security, and availability for at least 3 months of lab sprints. Upload your CV, official academic transcript, and technical portfolio on the Lab Board before 18 December 2026. Direct lab inquiries to deeplab-interns@nri.example.org.",
     requiredDocuments: ["cv", "transcript", "portfolio"],
     tags: ["Research", "Cybersecurity", "Python", "High Match"],
     requirements: [
@@ -551,6 +567,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/garuda-stem-scholarship-2027",
     updatedAt: "2026-11-22",
     verification: "verified",
+    sourceExcerpt:
+      "Garuda Digital Foundation awards the Garuda STEM Excellence Scholarship (Rp 18M/year tuition grant plus a hardware stipend) to Indonesian undergraduate citizens enrolled in STEM or engineering majors with a minimum cumulative GPA of 3.60. Applicants must submit an official academic transcript, student ID card, motivation letter, and signed recommendation letter via the Garuda Grants portal no later than 28 December 2026. Interviews take place online in late January 2027. Contact grants@garudadigital.example.org for application questions.",
     requiredDocuments: [
       "transcript",
       "student_id",
@@ -627,6 +645,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/campusspark-batch4",
     updatedAt: "2026-11-20",
     verification: "verified",
+    sourceExcerpt:
+      "Bandung Innovation Hub is recruiting active undergraduates for CampusSpark Pre-Incubator Batch 4, a 10-week hybrid venture studio offering Rp 20M prototype micro-grants and an investor demo day. Applicants need product skills in React, Figma, or Python, at least 1 competition or hackathon track record, plus a CV, project portfolio, and founder motivation letter submitted by 22 January 2027. Solo founders may apply, though the call states that founding teams of 2 to 4 members are prioritized without specifying acceptance quotas for solo founders. Write to batch4@bandung-innovation.example.org for team composition questions.",
     requiredDocuments: ["cv", "portfolio", "motivation_letter"],
     tags: ["Startup", "Incubator", "Micro-Grant", "Product"],
     requirements: [
@@ -695,6 +715,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/youth-tech-impact-2027",
     updatedAt: "2026-11-15",
     verification: "unverified",
+    sourceExcerpt:
+      "Community post by Youth Tech Impact ID (unverified listing — verify details directly with the organizer): Digital Literacy Rural Volunteers 2027 sends Indonesian active undergraduate students with at least 6 months of organizational or community tenure to teach basic coding workshops in rural West Java schools, with travel and lodging covered plus a national impact certificate. Submit your student ID, CV, and community impact essay by 5 February 2027. Volunteers must commit to a 5-day field deployment during the semester break, though exact deployment dates will only be finalized after selection. Organizer contact: volunteers@youthtechimpact.example.org.",
     requiredDocuments: ["student_id", "cv", "essay"],
     tags: ["Volunteering", "Education", "Social Impact"],
     requirements: [
@@ -756,6 +778,8 @@ export const INITIAL_OPPORTUNITIES: Opportunity[] = [
     sourceUrl: "https://example.org/apun-east-asia-exchange-2027",
     updatedAt: "2026-11-26",
     verification: "verified",
+    sourceExcerpt:
+      "Asia-Pacific University Network (APUN) opens nominations for the Fall 2027 East Asia Tech Semester Exchange in South Korea and Japan, covering host university tuition waivers with living scholarships available. Applicants must be at least Semester 4 at the time of application, maintain a cumulative GPA of 3.50 or higher, and hold a TOEFL ITP score of at least 530 valid through departure. Required documents include an academic transcript, TOEFL certificate, valid passport copy, study plan & motivation letter, and faculty recommendation letter submitted by 28 February 2027. Inquiries: exchange@apun.example.org.",
     requiredDocuments: [
       "transcript",
       "toefl_cert",
